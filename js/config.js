@@ -7,24 +7,50 @@ export const CONFIG = {
         bg: 0x050d1a,            // 深邃午夜蓝
         fog: 0x050d1a,
         champagneGold: 0xffd966,
-        deepGreen: 0x03180a,
-        accentRed: 0x990000,
+        deepGreen: 0x0b3a20,
+        accentRed: 0xb00c1e,
     },
 
     /**
-     * 粒子数量按设备能力分档。
-     * 全部装饰物 + 金尘都走 InstancedMesh，合起来只有个位数 draw call。
+     * 粒子数量按设备能力分档：
+     * - 松针树体、树干底座与螺旋流光灯带走 GPU ShaderMaterial（仅 2 次 draw call，每帧 CPU O(1)）
+     * - 装饰物与星云金尘走 InstancedMesh，缩减笨重装饰物数量使手机竖屏更顺滑
      */
     quality: {
-        high:   { count: 1500, dustCount: 2000, snowCount: 1000, pixelRatio: 2 },
-        medium: { count: 1000, dustCount: 1200, snowCount: 600,  pixelRatio: 1.5 },
-        low:    { count: 700,  dustCount: 700,  snowCount: 400,  pixelRatio: 1 },
+        high: {
+            count: 420,
+            foliageCount: 7500,
+            trunkCount: 460,
+            ribbonCount: 1100,
+            dustCount: 1600,
+            snowCount: 900,
+            pixelRatio: 2,
+        },
+        medium: {
+            count: 320,
+            foliageCount: 5200,
+            trunkCount: 340,
+            ribbonCount: 850,
+            dustCount: 1000,
+            snowCount: 550,
+            pixelRatio: 1.5,
+        },
+        low: {
+            count: 220,
+            foliageCount: 3400,
+            trunkCount: 240,
+            ribbonCount: 600,
+            dustCount: 600,
+            snowCount: 350,
+            pixelRatio: 1,
+        },
     },
 
     particles: {
-        // count / dustCount / snowCount 由 applyQuality() 在启动时按设备填入
+        // count / foliageCount / trunkCount / ribbonCount / dustCount / snowCount 由 applyQuality() 填入
         treeHeight: 24,
-        treeRadius: 8,
+        treeRadius: 8.4,
+        treeBaseY: -11.4,
     },
 
     render: {
@@ -33,10 +59,10 @@ export const CONFIG = {
 
     camera: {
         fov: 42,
-        z: 50,
-        targetY: 1.5,
-        portraitHalfWidth: 12.5, // 竖屏下确保半径约 10 的树体左右留白完整居中
-        fogDensity: 0.015,
+        z: 57,
+        targetY: 0.2,
+        portraitHalfWidth: 12.5, // 竖屏下确保含灯带与松针枝叶的树体左右留白完整居中
+        fogDensity: 0.0145,
         minDistance: 15,
         maxDistance: 120,
     },
@@ -58,8 +84,24 @@ export function applyQuality() {
     const valid = forced !== null && Object.prototype.hasOwnProperty.call(CONFIG.quality, forced);
     const tier = valid ? forced : detectTier();
 
-    const { count, dustCount, snowCount, pixelRatio } = CONFIG.quality[tier];
-    Object.assign(CONFIG.particles, { count, dustCount, snowCount });
+    const {
+        count,
+        foliageCount,
+        trunkCount,
+        ribbonCount,
+        dustCount,
+        snowCount,
+        pixelRatio,
+    } = CONFIG.quality[tier];
+
+    Object.assign(CONFIG.particles, {
+        count,
+        foliageCount,
+        trunkCount,
+        ribbonCount,
+        dustCount,
+        snowCount,
+    });
     Object.assign(CONFIG.render, { pixelRatio });
     CONFIG.activeQuality = tier;
 

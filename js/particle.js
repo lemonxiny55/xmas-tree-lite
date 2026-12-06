@@ -1,10 +1,10 @@
 /**
- * 单个粒子的行为：在「树形聚拢」与「星云散开」两种目标位置之间平滑插值。
+ * 装饰物与星云金尘粒子：在「树形聚拢」与「星云散开」之间平滑插值。
  */
 import * as THREE from 'three';
 import { CONFIG } from './config.js';
 import { clock } from './scene.js';
-import { damp } from './utils.js';
+import { damp, getPineTierProfile, getBranchDroop, sampleScatterSphere } from './utils.js';
 
 /** 复用的临时缩放向量，避免每帧产生大量 GC 垃圾。 */
 const _tmpScale = new THREE.Vector3();
@@ -48,29 +48,31 @@ export class Particle {
     }
 
     calculatePositions() {
-        this.randomizeScatterPosition(this.isDust ? 12 : 8, this.isDust ? 20 : 12);
+        sampleScatterSphere(this.isDust ? 12 : 9, this.isDust ? 20 : 14, this.posScatter);
 
         const h = CONFIG.particles.treeHeight;
-        const t = Math.pow(Math.random(), 0.8);
-        const y = t * h - h / 2;
+        const baseY = CONFIG.particles.treeBaseY;
+        const maxR = CONFIG.particles.treeRadius;
 
-        const rMax = Math.max(CONFIG.particles.treeRadius * (1.0 - t), 0.5);
-        const angle = t * 50 * Math.PI + Math.random() * Math.PI;
-        const r = rMax * (0.8 + Math.random() * 0.4);
+        if (this.isDust) {
+            const u = 1.0 - Math.pow(Math.random(), 0.65);
+            const angle = Math.random() * Math.PI * 2;
+            const { radius } = getPineTierProfile(u, angle, maxR);
+            const r = radius * (0.4 + Math.random() * 0.7);
+            this.posTree.set(Math.cos(angle) * r, baseY + u * h, Math.sin(angle) * r);
+            return;
+        }
+
+        // 装饰物按表面积比例自然挂在分层松针树体的外层枝叶表面，下半部分饱满且不挤在树尖
+        const u = 0.03 + (1.0 - Math.pow(Math.random(), 0.58)) * 0.90;
+        const angle = Math.random() * Math.PI * 2;
+        const { radius, local } = getPineTierProfile(u, angle, maxR);
+
+        const radialFrac = 0.93 + Math.random() * 0.11;
+        const r = radius * radialFrac;
+        const y = baseY + u * h + getBranchDroop(u, local, radialFrac);
 
         this.posTree.set(Math.cos(angle) * r, y, Math.sin(angle) * r);
-    }
-
-    /** 在一个球壳里均匀取点，作为散开时的星云位置。 */
-    randomizeScatterPosition(minR, spread) {
-        const r = minR + Math.random() * spread;
-        const theta = Math.random() * Math.PI * 2;
-        const phi = Math.acos(2 * Math.random() - 1);
-        this.posScatter.set(
-            r * Math.sin(phi) * Math.cos(theta),
-            r * Math.sin(phi) * Math.sin(theta),
-            r * Math.cos(phi)
-        );
     }
 
     update(dt, mode) {

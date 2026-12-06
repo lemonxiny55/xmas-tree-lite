@@ -3,7 +3,7 @@
  */
 import { CONFIG, STATE, applyQuality } from './config.js';
 import { initScene, composer, controls, mainGroup, clock } from './scene.js';
-import { createTree, createDust, updateStar } from './tree.js';
+import { createTree, createDust, updateTree } from './tree.js';
 import { createSnow, updateSnow } from './snow.js';
 import { updateParticles } from './particle.js';
 import { initUI, hideLoader } from './ui.js';
@@ -13,7 +13,9 @@ import { damp } from './utils.js';
 function boot() {
     const tier = applyQuality();
     console.info(
-        `[tree] 画质档位：${tier}（装饰物 ${CONFIG.particles.count} / 金尘 ${CONFIG.particles.dustCount} / 雪花 ${CONFIG.particles.snowCount}）` +
+        `[tree] 画质档位：${tier}` +
+        `（松针 ${CONFIG.particles.foliageCount} / 树干 ${CONFIG.particles.trunkCount} / 灯带 ${CONFIG.particles.ribbonCount}` +
+        ` / 装饰物 ${CONFIG.particles.count} / 金尘 ${CONFIG.particles.dustCount} / 雪花 ${CONFIG.particles.snowCount}）` +
         ' · 可用 ?quality=high|medium|low 强制指定'
     );
 
@@ -36,8 +38,8 @@ function animate() {
     updateDemo(dt);
     updateRotation(dt);
     updateParticles(dt, STATE.mode);
+    updateTree(dt, STATE.mode);
     updateSnow(dt);
-    updateStar();
 
     controls.update();
     composer.render();

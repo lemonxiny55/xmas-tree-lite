@@ -1,0 +1,243 @@
+/* ============ 本地字体（无海外 CDN 请求） ============ */
+@font-face {
+    font-family: 'Cinzel';
+    font-style: normal;
+    font-weight: 400;
+    font-display: swap;
+    src: url('../vendor/fonts/cinzel-latin-400-normal.woff2') format('woff2');
+}
+
+@font-face {
+    font-family: 'Cinzel';
+    font-style: normal;
+    font-weight: 700;
+    font-display: swap;
+    src: url('../vendor/fonts/cinzel-latin-700-normal.woff2') format('woff2');
+}
+
+/* ============ 基础与移动端防误触 ============ */
+html,
+body {
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    padding: 0;
+    overflow: hidden;
+    overscroll-behavior: none;
+    touch-action: none;
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-touch-callout: none;
+    -webkit-tap-highlight-color: transparent;
+}
+
+body {
+    position: fixed;
+    inset: 0;
+    background: radial-gradient(circle at center, #0f2027 0%, #203a43 50%, #2c5364 100%);
+    background-color: #050d1a;
+    font-family: 'Times New Roman', serif;
+}
+
+#canvas-container {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    touch-action: none;
+}
+
+#canvas-container canvas {
+    display: block;
+    width: 100%;
+    height: 100%;
+    touch-action: none;
+}
+
+/* ============ 加载遮罩 ============ */
+#loader {
+    position: absolute;
+    inset: 0;
+    background: #050d1a;
+    z-index: 100;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    transition: opacity 0.8s ease-out;
+}
+
+.spinner {
+    width: 40px;
+    height: 40px;
+    border: 1px solid rgba(212, 175, 55, 0.2);
+    border-top: 1px solid #d4af37;
+    border-radius: 50%;
+    animation: spin 1s linear infinite;
+}
+
+@keyframes spin {
+    to { transform: rotate(360deg); }
+}
+
+.loader-text {
+    color: #d4af37;
+    font-family: 'Cinzel', 'Times New Roman', serif;
+    font-size: 14px;
+    letter-spacing: 4px;
+    margin-top: 20px;
+    text-transform: uppercase;
+    font-weight: 400;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .spinner { animation: none; }
+}
+
+/* ============ UI 层 ============ */
+#ui-layer {
+    position: absolute;
+    inset: 0;
+    z-index: 10;
+    pointer-events: none;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: space-between;
+    padding: calc(28px + env(safe-area-inset-top, 0px)) 16px calc(24px + env(safe-area-inset-bottom, 0px));
+    box-sizing: border-box;
+    transition: opacity 0.5s ease;
+}
+
+h1 {
+    color: #fceea7;
+    font-size: clamp(24px, 6.2vw, 56px);
+    margin: 0;
+    font-weight: 400;
+    letter-spacing: clamp(2px, 0.8vw, 6px);
+    text-shadow: 0 0 50px rgba(252, 238, 167, 0.6);
+    background: linear-gradient(to bottom, #fff, #eebb66);
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+    font-family: 'Cinzel', 'Times New Roman', serif;
+    opacity: 0.92;
+    text-align: center;
+    white-space: nowrap;
+}
+
+/* ============ 底部悬浮聚散切换按钮 ============ */
+.bottom-dock {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+    pointer-events: none;
+}
+
+.mode-toggle-btn {
+    pointer-events: auto;
+    touch-action: manipulation;
+    appearance: none;
+    -webkit-appearance: none;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 9px;
+    min-height: 44px;
+    min-width: 152px;
+    padding: 11px 26px;
+    border-radius: 999px;
+    border: 1px solid rgba(212, 175, 55, 0.48);
+    background: rgba(8, 16, 30, 0.54);
+    color: #fceea7;
+    font-family: -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif;
+    font-size: 14px;
+    font-weight: 500;
+    letter-spacing: 2px;
+    cursor: pointer;
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    box-shadow:
+        0 8px 28px rgba(0, 0, 0, 0.45),
+        inset 0 0 14px rgba(255, 217, 102, 0.08);
+    transition:
+        background-color 0.25s ease,
+        border-color 0.25s ease,
+        box-shadow 0.25s ease,
+        transform 0.16s ease,
+        color 0.25s ease;
+}
+
+.mode-toggle-btn[data-mode='SCATTER'] {
+    background: rgba(212, 175, 55, 0.22);
+    border-color: rgba(252, 238, 167, 0.72);
+    color: #fff6cf;
+    box-shadow:
+        0 8px 30px rgba(0, 0, 0, 0.45),
+        0 0 22px rgba(255, 217, 102, 0.25),
+        inset 0 0 14px rgba(255, 217, 102, 0.16);
+}
+
+@media (hover: hover) {
+    .mode-toggle-btn:hover {
+        background: rgba(212, 175, 55, 0.28);
+        border-color: rgba(252, 238, 167, 0.8);
+        box-shadow:
+            0 8px 30px rgba(0, 0, 0, 0.5),
+            0 0 24px rgba(255, 217, 102, 0.28);
+    }
+}
+
+.mode-toggle-btn:active {
+    transform: scale(0.96);
+}
+
+.mode-toggle-btn:focus-visible {
+    outline: 2px solid rgba(252, 238, 167, 0.85);
+    outline-offset: 3px;
+}
+
+.mode-toggle-icon {
+    display: inline-flex;
+    width: 17px;
+    height: 17px;
+    flex-shrink: 0;
+}
+
+.mode-toggle-icon svg {
+    width: 100%;
+    height: 100%;
+}
+
+.mode-toggle-btn[data-mode='TREE'] .icon-tree,
+.mode-toggle-btn[data-mode='SCATTER'] .icon-scatter {
+    display: none;
+}
+
+.touch-hint {
+    margin: 0;
+    color: rgba(252, 238, 167, 0.48);
+    font-family: -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif;
+    font-size: 11px;
+    letter-spacing: 1.5px;
+    text-align: center;
+}
+
+/* ============ 隐藏 UI（H 键 / ?demo=1） ============ */
+.ui-hidden-all #ui-layer {
+    opacity: 0;
+    pointer-events: none;
+    visibility: hidden;
+    transition: opacity 0.5s ease, visibility 0s linear 0.5s;
+}
+
+.ui-hidden-all .mode-toggle-btn {
+    pointer-events: none;
+}
+
+@media (min-width: 721px) {
+    #ui-layer {
+        padding-top: 40px;
+        padding-bottom: 32px;
+    }
+}

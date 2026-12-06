@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>Grand Luxury Tree · 3D 圣诞树</title>
+    <meta name="description" content="轻量触屏版 3D 粒子圣诞树，基于 Three.js，支持单指旋转、双指缩放与一键树形聚散切换。">
+    <meta name="theme-color" content="#050d1a">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="format-detection" content="telephone=no">
+
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23050d1a'/%3E%3Cpolygon points='32,8 37.5,24 54,24 40.5,33.5 45.5,50 32,40 18.5,50 23.5,33.5 10,24 26.5,24' fill='%23ffd966'/%3E%3C/svg%3E">
+    <link rel="stylesheet" href="css/style.css">
+
+    <script type="importmap">
+    {
+        "imports": {
+            "three": "./vendor/three/build/three.module.min.js",
+            "three/addons/": "./vendor/three/addons/"
+        }
+    }
+    </script>
+</head>
+<body>
+
+    <div id="loader">
+        <div class="spinner"></div>
+        <div class="loader-text">Merry Christmas</div>
+    </div>
+
+    <div id="canvas-container"></div>
+
+    <div id="ui-layer">
+        <h1>Merry Christmas</h1>
+
+        <div class="bottom-dock">
+            <button
+                class="mode-toggle-btn"
+                id="mode-toggle-btn"
+                type="button"
+                data-mode="TREE"
+                aria-pressed="false"
+                aria-label="切换为星云散开"
+            >
+                <span class="mode-toggle-icon" aria-hidden="true">
+                    <svg class="icon-scatter" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M18.4 5.6l-2.1 2.1M7.7 16.3l-2.1 2.1"/>
+                        <circle cx="12" cy="12" r="2.2" fill="currentColor" stroke="none"/>
+                    </svg>
+                    <svg class="icon-tree" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M12 3l4.5 6.5h-2.5L17.5 15h-3L18.5 20h-13l4-5h-3L10 9.5H7.5L12 3z"/>
+                    </svg>
+                </span>
+                <span class="mode-toggle-label">星云散开</span>
+            </button>
+            <p class="touch-hint">单指拖动旋转 · 双指缩放</p>
+        </div>
+    </div>
+
+    <script type="module" src="js/main.js"></script>
+</body>
+</html>
